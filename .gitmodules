@@ -1,0 +1,6 @@
+[submodule "vendor/ShareX"]
+	path = vendor/ShareX
+	url = https://github.com/ShareX/ShareX.git
+[submodule "vendor/STranslate"]
+	path = vendor/STranslate
+	url = https://github.com/STranslate/STranslate.git

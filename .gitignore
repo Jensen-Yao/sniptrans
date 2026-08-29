@@ -1,0 +1,28 @@
+# Build output
+**/bin/
+**/obj/
+artifacts/
+docs/assets/screenshot-screen.png
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# IDE and user state
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# Packages and generated files
+*.nupkg
+*.snupkg
+*.log
+*.tmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

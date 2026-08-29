@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SnipTrans.App/SnipTrans.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SnipTrans.Tests/SnipTrans.Tests.csproj" />
+  </Folder>
+</Solution>
