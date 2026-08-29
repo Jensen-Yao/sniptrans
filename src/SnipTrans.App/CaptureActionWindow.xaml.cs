@@ -1,6 +1,9 @@
 using SnipTrans.Models;
+using SnipTrans.Services;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -10,6 +13,8 @@ namespace SnipTrans.App;
 
 public partial class CaptureActionWindow : Window
 {
+    private readonly CaptureResult? _capture;
+
     public CaptureAction SelectedAction { get; private set; } = CaptureAction.Cancel;
 
     public CaptureActionWindow()
@@ -17,9 +22,46 @@ public partial class CaptureActionWindow : Window
         InitializeComponent();
     }
 
+    public CaptureActionWindow(CaptureResult capture) : this()
+    {
+        _capture = capture;
+        PreviewImage.Source = ImageService.ToBitmapImage(capture.ImageData);
+        PreviewFrame.Visibility = Visibility.Visible;
+        SizeToContent = SizeToContent.Manual;
+        Width = Math.Max(1, capture.Width);
+        Height = Math.Max(1, capture.Height);
+        SourceInitialized += Window_SourceInitialized;
+    }
+
+    private void Window_SourceInitialized(object? sender, EventArgs e)
+    {
+        if (_capture is null)
+        {
+            return;
+        }
+
+        var handle = new WindowInteropHelper(this).Handle;
+        SetWindowPos(
+            handle,
+            new IntPtr(-1),
+            _capture.ScreenX,
+            _capture.ScreenY,
+            _capture.Width,
+            _capture.Height,
+            0x0010);
+    }
+
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        PositionNearCursor();
+        if (_capture is null)
+        {
+            PositionNearCursor();
+        }
+        else
+        {
+            ToolbarScaler.Width = Math.Max(1, Math.Min(238, ActualWidth - 12));
+        }
+
         Activate();
         Focus();
         Keyboard.Focus(CopyButton);
@@ -96,7 +138,7 @@ public partial class CaptureActionWindow : Window
     {
         if (Content is not FrameworkElement content || content.ActualWidth <= 0 || content.ActualHeight <= 0)
         {
-            throw new InvalidOperationException("截图操作栏尚未完成布局。");
+            throw new InvalidOperationException("截图预览尚未完成布局。");
         }
 
         content.UpdateLayout();
@@ -113,4 +155,15 @@ public partial class CaptureActionWindow : Window
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         encoder.Save(stream);
     }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(
+        IntPtr window,
+        IntPtr insertAfter,
+        int x,
+        int y,
+        int width,
+        int height,
+        uint flags);
 }

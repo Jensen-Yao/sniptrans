@@ -18,9 +18,9 @@
 
 ![SnipTrans 工作台](docs/assets/screenshot-workbench.png)
 
-<p align="center"><strong>截图完成后，就地选择下一步</strong></p>
+<p align="center"><strong>截图留在原位预览，顶部紧凑工具栏直接选择下一步</strong></p>
 
-![SnipTrans 截图操作栏](docs/assets/screenshot-actionbar.png)
+![SnipTrans 截图预览工具栏](docs/assets/screenshot-actionbar.png)
 
 <details>
   <summary>查看深色主题</summary>
@@ -31,7 +31,7 @@
 ## 为什么是 SnipTrans
 
 - **一个应用完成整条流程**：ShareX 截图与标注能力、STranslate 翻译思路被整合进同一个 `SnipTrans.exe`，不是两个程序的启动器。
-- **截图足够完整**：区域捕获、原生标注，以及截图后的复制、翻译、贴图、保存与工作台操作栏。
+- **截图足够完整**：区域捕获、原生标注，截图后保持原位预览，并在顶部提供复制、翻译、贴图、保存与工作台操作。
 - **OCR 默认本地完成**：使用 Windows OCR，图像识别阶段无需上传到 OCR 服务。
 - **翻译服务可选择**：Microsoft、百度翻译、OpenAI 兼容接口/Ollama、DeepL、Google。
 - **安静地待在托盘**：默认启动后隐藏，三组全局快捷键均可修改或停用，托盘菜单会同步显示当前组合键。
@@ -51,7 +51,7 @@
 
 ## 截图后操作
 
-普通截图完成后，鼠标附近会出现轻量操作栏。既可以点击按钮，也可以直接按键：
+普通截图完成后，图片会留在原截取位置，顶部显示紧凑图标工具栏。从工作台顶部按钮或 `Ctrl + Shift + 1` 进入截图时，会使用同一流程。既可以点击按钮，也可以直接按键：
 
 | 操作 | 按键 | 结果 |
 | --- | --- | --- |
@@ -61,6 +61,8 @@
 | 保存 | `S` | 打开系统另存为对话框 |
 | 工作台 | `W` | 在控制中心继续处理 |
 | 关闭 | `Esc` | 关闭操作栏，截图保留在历史中 |
+
+框选后可直接按 `Enter` 完成。使用 ShareX 工具绘制后，按 `Tab` 回到区域工具，再按 `Enter` 进入上述预览与操作栏。
 
 截图翻译快捷键会跳过操作栏，直接执行 OCR 与翻译。更完整的流程、贴图操作和常见问题见[使用说明](USAGE.md)。
 

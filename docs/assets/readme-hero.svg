@@ -2,17 +2,23 @@
   <title id="title">SnipTrans</title>
   <desc id="desc">Open-source capture, OCR, translation and pinning utility for Windows.</desc>
   <rect width="1280" height="420" rx="28" fill="#f5f5f7"/>
-  <rect x="58" y="58" width="304" height="304" rx="76" fill="#007aff"/>
-  <path d="M126 206V126h80M294 214v80h-80" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M146 186h104" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
-  <path d="m246 150 48 36-48 36z" fill="#fff"/>
-  <path d="M274 244H170" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
-  <path d="m174 208-48 36 48 36z" fill="#fff"/>
+  <g transform="translate(58 58)">
+    <rect width="126" height="126" rx="28" fill="#197ff5"/>
+    <rect x="140" width="126" height="126" rx="28" fill="#70bd36"/>
+    <rect y="140" width="126" height="126" rx="28" fill="#ff3737"/>
+    <path d="M158 140h80c15 0 28 13 28 28v75z" fill="#ffc400"/>
+    <g fill="none" stroke="#2f3b49" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 157l91 89" stroke-width="24"/>
+      <path d="M151 157l48 114" stroke-width="24"/>
+      <circle cx="202" cy="278" r="30" stroke-width="20"/>
+      <circle cx="266" cy="250" r="30" stroke-width="20"/>
+    </g>
+  </g>
   <text x="430" y="170" fill="#1d1d1f" font-family="Segoe UI, Arial, sans-serif" font-size="82" font-weight="700">SnipTrans</text>
   <text x="434" y="226" fill="#6e6e73" font-family="Segoe UI, Arial, sans-serif" font-size="28">Capture. Read. Translate.</text>
   <g font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600">
     <rect x="430" y="276" width="150" height="48" rx="24" fill="#e8f2ff"/><text x="464" y="307" fill="#0066d6">Local OCR</text>
-    <rect x="594" y="276" width="188" height="48" rx="24" fill="#e8f2ff"/><text x="627" y="307" fill="#0066d6">Image Translate</text>
-    <rect x="796" y="276" width="172" height="48" rx="24" fill="#e8f2ff"/><text x="830" y="307" fill="#0066d6">Pin to Screen</text>
+    <rect x="594" y="276" width="188" height="48" rx="24" fill="#eef7e6"/><text x="627" y="307" fill="#397e13">Image Translate</text>
+    <rect x="796" y="276" width="172" height="48" rx="24" fill="#fff3cf"/><text x="830" y="307" fill="#8c6200">Pin to Screen</text>
   </g>
 </svg>

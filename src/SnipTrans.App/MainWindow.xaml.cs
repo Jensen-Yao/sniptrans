@@ -166,7 +166,7 @@ public partial class MainWindow : Window
             var action = CaptureAction.Translate;
             if (!translate)
             {
-                var actionWindow = new CaptureActionWindow();
+                var actionWindow = new CaptureActionWindow(capture);
                 actionWindow.ShowDialog();
                 action = actionWindow.SelectedAction;
             }
@@ -179,6 +179,7 @@ public partial class MainWindow : Window
                     break;
                 case CaptureAction.Translate:
                     showControlCenterAfterCapture = true;
+                    ShowControlCenter();
                     await TranslateCurrentImageAsync();
                     break;
                 case CaptureAction.Pin:

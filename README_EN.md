@@ -18,9 +18,9 @@
 
 ![SnipTrans workbench](docs/assets/screenshot-workbench.png)
 
-<p align="center"><strong>Choose the next action immediately after capture</strong></p>
+<p align="center"><strong>Keep the capture in place and choose the next action from its compact top toolbar</strong></p>
 
-![SnipTrans post-capture action bar](docs/assets/screenshot-actionbar.png)
+![SnipTrans capture preview toolbar](docs/assets/screenshot-actionbar.png)
 
 <details>
   <summary>View the dark theme</summary>
@@ -31,7 +31,7 @@
 ## Highlights
 
 - **One integrated application:** ShareX capture and annotation capabilities meet STranslate-inspired translation providers in a single `SnipTrans.exe`.
-- **A complete capture workflow:** region capture, annotation, and a post-capture bar for copy, translate, pin, save, or workbench actions.
+- **A complete capture workflow:** region capture, annotation, an in-place preview, and a compact top toolbar for copy, translate, pin, save, or workbench actions.
 - **Local OCR:** text recognition uses Windows OCR and does not require a cloud OCR service.
 - **Multiple translation providers:** Microsoft, Baidu, OpenAI-compatible endpoints/Ollama, DeepL, and Google.
 - **Tray first:** SnipTrans starts hidden by default; all three global hotkeys can be changed or disabled, and the tray menu reflects the active bindings.
@@ -51,7 +51,7 @@ Double-click the tray icon to open the control center. Closing or minimizing the
 
 ## Post-capture Actions
 
-After a regular capture, a compact action bar appears near the pointer. Click an action or use its key:
+After a regular capture, the image remains over its original screen position and a compact icon toolbar appears at the top. Captures started from the workbench button and `Ctrl + Shift + 1` now follow the same flow. Click an action or use its key:
 
 | Action | Key | Result |
 | --- | --- | --- |
@@ -61,6 +61,8 @@ After a regular capture, a compact action bar appears near the pointer. Click an
 | Save | `S` | Open the system Save As dialog |
 | Workbench | `W` | Continue working in the control center |
 | Close | `Esc` | Dismiss the bar while retaining capture history |
+
+Press `Enter` to finish a region selection. After drawing with a ShareX annotation tool, press `Tab` to return to the region tool, then press `Enter` to open the preview and action toolbar.
 
 The capture-and-translate hotkey skips this bar and starts OCR and translation immediately.
 

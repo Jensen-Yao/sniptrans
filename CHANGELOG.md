@@ -2,6 +2,21 @@
 
 All notable changes to SnipTrans are documented here.
 
+## [0.2.1] - 2026-08-29
+
+### Changed
+
+- The completed capture now remains visible at its original screen position as an in-place preview.
+- Post-capture actions are consolidated into a compact icon toolbar over the top of the preview.
+- Captures started from the workbench button and the global capture hotkey now use the same preview flow.
+- Choosing translate opens the workbench immediately so OCR and translation progress is visible.
+- The app, window, system tray, and documentation now share a refined icon derived from the four-color scissors logo.
+
+### Fixed
+
+- The capture image no longer disappears while the user chooses copy, translate, pin, save, or workbench.
+- Post-capture actions are no longer presented as oversized standalone buttons.
+
 ## [0.2.0] - 2026-08-29
 
 ### Added

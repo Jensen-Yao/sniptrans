@@ -67,7 +67,12 @@ public sealed class CaptureService
         using (result.Image)
         using (var encoded = result.Image.Encode(SKEncodedImageFormat.Png, 100))
         {
-            return new CaptureResult(encoded.ToArray(), result.Image.Width, result.Image.Height);
+            return new CaptureResult(
+                encoded.ToArray(),
+                result.Image.Width,
+                result.Image.Height,
+                result.ScreenRectangle.X,
+                result.ScreenRectangle.Y);
         }
     }
 
