@@ -11,7 +11,16 @@
 
 > Capture, annotate, OCR, translate, and pin in one selection. SnipTrans is an open-source Windows utility designed around the system tray and global hotkeys.
 
+<p align="center">
+  <a href="USAGE.md"><strong>User guide</strong></a> ·
+  <a href="https://github.com/Jensen-Yao/sniptrans/releases"><strong>Download latest</strong></a>
+</p>
+
 ![SnipTrans workbench](docs/assets/screenshot-workbench.png)
+
+<p align="center"><strong>Choose the next action immediately after capture</strong></p>
+
+![SnipTrans post-capture action bar](docs/assets/screenshot-actionbar.png)
 
 <details>
   <summary>View the dark theme</summary>
@@ -22,21 +31,38 @@
 ## Highlights
 
 - **One integrated application:** ShareX capture and annotation capabilities meet STranslate-inspired translation providers in a single `SnipTrans.exe`.
-- **A complete capture workflow:** region capture, annotation, image import/export, clipboard pinning, source/translated pinning, and history.
+- **A complete capture workflow:** region capture, annotation, and a post-capture bar for copy, translate, pin, save, or workbench actions.
 - **Local OCR:** text recognition uses Windows OCR and does not require a cloud OCR service.
 - **Multiple translation providers:** Microsoft, Baidu, OpenAI-compatible endpoints/Ollama, DeepL, and Google.
-- **Tray first:** SnipTrans starts hidden by default and stays available through global hotkeys and its tray menu.
+- **Tray first:** SnipTrans starts hidden by default; all three global hotkeys can be changed or disabled, and the tray menu reflects the active bindings.
 - **Native Windows UI:** WPF, Mica, rounded corners, light/dark themes, and a restrained Apple-inspired visual language.
 
-## Hotkeys
+## Hotkeys and Tray
 
 | Hotkey | Action |
 | --- | --- |
-| `Ctrl + Shift + 1` | Capture a region and annotate it |
+| `Ctrl + Shift + 1` | Capture, annotate, and show the action bar |
 | `Ctrl + Shift + 2` | Capture, OCR, translate, and render a translated image |
 | `Ctrl + Shift + 3` | Pin the clipboard image on screen |
 
-Double-click the tray icon to open the control center. Closing or minimizing the window keeps SnipTrans running in the tray.
+These are defaults. Open **Settings → Hotkeys**, select a field, and press a new combination to change it. `Backspace` disables a binding, while the reset button restores all defaults. Duplicate or unavailable combinations leave the previous working configuration intact.
+
+Double-click the tray icon to open the control center. Closing or minimizing the window keeps SnipTrans running in the tray, whose context menu also exposes capture, translate, pin, and the [user guide](USAGE.md).
+
+## Post-capture Actions
+
+After a regular capture, a compact action bar appears near the pointer. Click an action or use its key:
+
+| Action | Key | Result |
+| --- | --- | --- |
+| Copy | `Enter` / `Ctrl + C` | Copy the image to the clipboard |
+| Translate | `T` | Run local OCR, translate, and open the workbench |
+| Pin | `P` | Keep the captured image above other windows |
+| Save | `S` | Open the system Save As dialog |
+| Workbench | `W` | Continue working in the control center |
+| Close | `Esc` | Dismiss the bar while retaining capture history |
+
+The capture-and-translate hotkey skips this bar and starts OCR and translation immediately.
 
 ## Install
 
@@ -78,7 +104,7 @@ Building requires Git, Windows 10/11, and the .NET 10 SDK.
 
 1. Enable General Text Translation in Baidu Translate Open Platform and obtain an `APP ID` and secret key.
 2. Open **Settings** in the SnipTrans control center.
-3. Select `Baidu` as the translation provider.
+3. Select **Baidu Translate** as the translation provider.
 4. Enter **Baidu APP ID** and **Baidu secret**, then choose **Save settings**.
 5. Press `Ctrl + Shift + 2` to capture and translate.
 

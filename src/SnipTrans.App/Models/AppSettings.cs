@@ -13,6 +13,10 @@ public enum TranslationProviderKind
 
 public sealed class AppSettings
 {
+    public const string DefaultCaptureHotkey = "Ctrl+Shift+1";
+    public const string DefaultTranslateHotkey = "Ctrl+Shift+2";
+    public const string DefaultPinClipboardHotkey = "Ctrl+Shift+3";
+
     public TranslationProviderKind TranslationProvider { get; set; } = TranslationProviderKind.Microsoft;
     public string SourceLanguage { get; set; } = "auto";
     public string TargetLanguage { get; set; } = "zh-CN";
@@ -34,5 +38,8 @@ public sealed class AppSettings
     public bool CopyTranslationAfterCapture { get; set; }
     public bool PinTranslatedImageAfterCapture { get; set; }
     public bool IncludeCursor { get; set; }
+    public string CaptureHotkey { get; set; } = DefaultCaptureHotkey;
+    public string TranslateHotkey { get; set; } = DefaultTranslateHotkey;
+    public string PinClipboardHotkey { get; set; } = DefaultPinClipboardHotkey;
     public int HistoryLimit { get; set; } = 100;
 }

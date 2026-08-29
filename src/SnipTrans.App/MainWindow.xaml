@@ -50,6 +50,9 @@
                     <Button Click="PinClipboardButton_Click" ToolTip="贴出剪贴板图片">
                         <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE718;" FontSize="16" />
                     </Button>
+                    <Button Click="HelpButton_Click" Margin="8,0,0,0" ToolTip="使用说明">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE897;" FontSize="16" />
+                    </Button>
                     <Button Click="ThemeToggleButton_Click" Margin="8,0,0,0" ToolTip="切换深浅色">
                         <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE706;" FontSize="16" />
                     </Button>
@@ -274,36 +277,38 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Text="翻译服务" Margin="0,9,20,18" />
                         <ComboBox x:Name="ProviderCombo" Grid.Column="1" Margin="0,0,0,12"
+                                  DisplayMemberPath="Name" SelectedValuePath="Value"
                                   SelectionChanged="ProviderCombo_SelectionChanged" />
 
                         <TextBlock Grid.Row="1" Text="OCR 语言" Margin="0,9,20,18" />
                         <ComboBox x:Name="OcrLanguageCombo" Grid.Row="1" Grid.Column="1" Margin="0,0,0,12"
                                   DisplayMemberPath="Name" SelectedValuePath="Code" />
 
-                        <TextBlock Grid.Row="2" Text="OpenAI 接口" Margin="0,9,20,18" />
+                        <TextBlock x:Name="OpenAiBaseUrlLabel" Grid.Row="2" Text="OpenAI 接口" Margin="0,9,20,18" />
                         <TextBox x:Name="OpenAiBaseUrlTextBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,12" />
 
-                        <TextBlock Grid.Row="3" Text="模型" Margin="0,9,20,18" />
+                        <TextBlock x:Name="OpenAiModelLabel" Grid.Row="3" Text="模型" Margin="0,9,20,18" />
                         <TextBox x:Name="OpenAiModelTextBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,12" />
 
-                        <TextBlock Grid.Row="4" Text="OpenAI API Key" Margin="0,9,20,18" />
+                        <TextBlock x:Name="OpenAiApiKeyLabel" Grid.Row="4" Text="OpenAI API Key" Margin="0,9,20,18" />
                         <PasswordBox x:Name="OpenAiApiKeyBox" Grid.Row="4" Grid.Column="1" Margin="0,0,0,12"
                                      Padding="10,8" Background="{DynamicResource SurfaceBrush}"
                                      Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderBrush}" />
 
-                        <TextBlock Grid.Row="5" Text="DeepL API Key" Margin="0,9,20,18" />
+                        <TextBlock x:Name="DeepLApiKeyLabel" Grid.Row="5" Text="DeepL API Key" Margin="0,9,20,18" />
                         <PasswordBox x:Name="DeepLApiKeyBox" Grid.Row="5" Grid.Column="1" Margin="0,0,0,12"
                                      Padding="10,8" Background="{DynamicResource SurfaceBrush}"
                                      Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderBrush}" />
 
-                        <TextBlock Grid.Row="6" Text="百度 APP ID" Margin="0,9,20,18" />
+                        <TextBlock x:Name="BaiduAppIdLabel" Grid.Row="6" Text="百度 APP ID" Margin="0,9,20,18" />
                         <TextBox x:Name="BaiduAppIdTextBox" Grid.Row="6" Grid.Column="1" Margin="0,0,0,12" />
 
-                        <TextBlock Grid.Row="7" Text="百度密钥" Margin="0,9,20,18" />
+                        <TextBlock x:Name="BaiduAppKeyLabel" Grid.Row="7" Text="百度密钥" Margin="0,9,20,18" />
                         <PasswordBox x:Name="BaiduAppKeyBox" Grid.Row="7" Grid.Column="1" Margin="0,0,0,12"
                                      Padding="10,8" Background="{DynamicResource SurfaceBrush}"
                                      Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderBrush}" />
@@ -322,7 +327,48 @@
                             <CheckBox x:Name="StartInTrayCheckBox" Content="启动后进入托盘" />
                         </StackPanel>
 
-                        <Button Grid.Row="10" Grid.Column="1" HorizontalAlignment="Left" Click="SaveSettingsButton_Click"
+                        <TextBlock Grid.Row="10" Text="快捷键" Margin="0,9,20,18" />
+                        <Grid Grid.Row="10" Grid.Column="1" Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="截图菜单" VerticalAlignment="Center" Margin="0,0,12,8" />
+                            <TextBox x:Name="CaptureHotkeyTextBox" Grid.Column="1" Margin="0,0,10,8"
+                                     IsReadOnly="True" Cursor="Arrow"
+                                     ToolTip="单击后按下新快捷键，Backspace 可停用"
+                                     GotKeyboardFocus="HotkeyTextBox_GotKeyboardFocus"
+                                     PreviewKeyDown="HotkeyTextBox_PreviewKeyDown" />
+
+                            <TextBlock Grid.Row="1" Text="截图翻译" VerticalAlignment="Center" Margin="0,0,12,8" />
+                            <TextBox x:Name="TranslateHotkeyTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,10,8"
+                                     IsReadOnly="True" Cursor="Arrow"
+                                     ToolTip="单击后按下新快捷键，Backspace 可停用"
+                                     GotKeyboardFocus="HotkeyTextBox_GotKeyboardFocus"
+                                     PreviewKeyDown="HotkeyTextBox_PreviewKeyDown" />
+
+                            <TextBlock Grid.Row="2" Text="剪贴板贴图" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBox x:Name="PinHotkeyTextBox" Grid.Row="2" Grid.Column="1" Margin="0,0,10,0"
+                                     IsReadOnly="True" Cursor="Arrow"
+                                     ToolTip="单击后按下新快捷键，Backspace 可停用"
+                                     GotKeyboardFocus="HotkeyTextBox_GotKeyboardFocus"
+                                     PreviewKeyDown="HotkeyTextBox_PreviewKeyDown" />
+
+                            <Button Grid.Row="2" Grid.Column="2" Padding="10,7"
+                                    Click="ResetHotkeysButton_Click" ToolTip="恢复默认快捷键"
+                                    AutomationProperties.Name="恢复默认快捷键">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE777;" />
+                            </Button>
+                        </Grid>
+
+                        <Button Grid.Row="11" Grid.Column="1" HorizontalAlignment="Left" Click="SaveSettingsButton_Click"
                                 Style="{StaticResource PrimaryButtonStyle}" MinWidth="120">
                             <TextBlock Text="保存设置" />
                         </Button>

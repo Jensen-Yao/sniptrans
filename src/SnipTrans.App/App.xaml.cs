@@ -21,6 +21,7 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         var screenshotPath = GetArgumentValue(e.Args, "--screenshot");
+        var actionBarScreenshotPath = GetArgumentValue(e.Args, "--screenshot-actionbar");
         var imagePath = GetArgumentValue(e.Args, "--image");
         var screenshotTab = GetArgumentValue(e.Args, "--tab");
         var translateImage = e.Args.Any(argument =>
@@ -37,7 +38,9 @@ public partial class App : System.Windows.Application
         var forceDarkTheme = e.Args.Any(argument =>
             string.Equals(argument, "--dark", StringComparison.OrdinalIgnoreCase));
         var showControlCenter = e.Args.Any(argument =>
-            string.Equals(argument, "--show", StringComparison.OrdinalIgnoreCase)) || screenshotPath is not null;
+            string.Equals(argument, "--show", StringComparison.OrdinalIgnoreCase)) ||
+            screenshotPath is not null ||
+            actionBarScreenshotPath is not null;
 
         _singleInstanceMutex = new Mutex(true, SingleInstanceMutexName, out var createdNew);
         _ownsSingleInstanceMutex = createdNew;
@@ -87,7 +90,20 @@ public partial class App : System.Windows.Application
                 _trayService.ShowStartupTip();
             }
 
-            if (screenshotPath is not null)
+            if (actionBarScreenshotPath is not null)
+            {
+                window.Dispatcher.BeginInvoke(async () =>
+                {
+                    window.HideToTray();
+                    var actionWindow = new CaptureActionWindow();
+                    actionWindow.Show();
+                    await Task.Delay(350);
+                    actionWindow.SaveContentScreenshot(actionBarScreenshotPath, screenshotScale);
+                    actionWindow.Close();
+                    window.RequestExit();
+                }, DispatcherPriority.ApplicationIdle);
+            }
+            else if (screenshotPath is not null)
             {
                 window.Dispatcher.BeginInvoke(async () =>
                 {

@@ -2,6 +2,22 @@
 
 All notable changes to SnipTrans are documented here.
 
+## [0.2.0] - 2026-08-29
+
+### Added
+
+- Editable global hotkeys for capture actions, including disabling bindings and restoring defaults.
+- A post-capture action bar with copy, translate, pin, save, workbench, and cancel actions.
+- Keyboard actions for the capture bar: `Enter`, `Ctrl+C`, `T`, `P`, `S`, `W`, and `Esc`.
+- A bundled `USAGE.md` guide accessible from the control center and tray menu.
+- Automated tests for hotkey parsing, validation, duplicate detection, and settings persistence.
+
+### Changed
+
+- The tray menu now displays the currently configured hotkeys.
+- Translation settings only show fields required by the selected provider.
+- Provider labels and Baidu configuration copy are clearer and user-facing.
+
 ## [0.1.0] - 2026-08-29
 
 ### Added

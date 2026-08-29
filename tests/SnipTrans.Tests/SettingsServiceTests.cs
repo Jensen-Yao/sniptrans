@@ -18,7 +18,10 @@ public sealed class SettingsServiceTests
                 BaiduAppId = "test-app-id",
                 BaiduAppKey = "baidu-secret-value",
                 OpenAiApiKey = "openai-secret-value",
-                DeepLApiKey = "deepl-secret-value"
+                DeepLApiKey = "deepl-secret-value",
+                CaptureHotkey = "Ctrl+Alt+A",
+                TranslateHotkey = "F8",
+                PinClipboardHotkey = string.Empty
             };
 
             service.Save(settings);
@@ -33,6 +36,9 @@ public sealed class SettingsServiceTests
             Assert.Equal(settings.BaiduAppKey, loaded.BaiduAppKey);
             Assert.Equal(settings.OpenAiApiKey, loaded.OpenAiApiKey);
             Assert.Equal(settings.DeepLApiKey, loaded.DeepLApiKey);
+            Assert.Equal(settings.CaptureHotkey, loaded.CaptureHotkey);
+            Assert.Equal(settings.TranslateHotkey, loaded.TranslateHotkey);
+            Assert.Equal(settings.PinClipboardHotkey, loaded.PinClipboardHotkey);
         }
         finally
         {

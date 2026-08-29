@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -16,7 +17,11 @@ namespace SnipTrans.App;
 public partial class MainWindow : Window
 {
     public event EventHandler<TrayNotificationEventArgs>? TrayNotificationRequested;
+    public event EventHandler? HotkeysChanged;
     public bool SuppressDialogs { get; set; }
+    public string CaptureHotkeyDisplay => _settings.CaptureHotkey;
+    public string TranslateHotkeyDisplay => _settings.TranslateHotkey;
+    public string PinClipboardHotkeyDisplay => _settings.PinClipboardHotkey;
     private readonly CaptureService _captureService = new();
     private readonly OcrService _ocrService = new();
     private readonly PinService _pinService = new();
@@ -63,6 +68,15 @@ public partial class MainWindow : Window
         new("西班牙语", "es-ES")
     ];
 
+    private static readonly IReadOnlyList<TranslationProviderOption> TranslationProviders =
+    [
+        new("Microsoft（免密钥）", TranslationProviderKind.Microsoft),
+        new("百度翻译", TranslationProviderKind.Baidu),
+        new("OpenAI / Ollama", TranslationProviderKind.OpenAiCompatible),
+        new("DeepL", TranslationProviderKind.DeepL),
+        new("Google", TranslationProviderKind.Google)
+    ];
+
     public MainWindow()
     {
         InitializeComponent();
@@ -73,7 +87,7 @@ public partial class MainWindow : Window
         SourceLanguageCombo.ItemsSource = Languages;
         TargetLanguageCombo.ItemsSource = Languages.Where(language => language.Code != "auto").ToList();
         OcrLanguageCombo.ItemsSource = OcrLanguages;
-        ProviderCombo.ItemsSource = Enum.GetValues<TranslationProviderKind>();
+        ProviderCombo.ItemsSource = TranslationProviders;
         HistoryList.ItemsSource = _history;
 
         LoadSettingsIntoUi();
@@ -89,14 +103,14 @@ public partial class MainWindow : Window
     {
         try
         {
-            _hotkeys = new GlobalHotkeyService(new WindowInteropHelper(this).Handle);
-            _hotkeys.HotkeyPressed += Hotkeys_HotkeyPressed;
-            WindowMaterialService.Apply(new WindowInteropHelper(this).Handle, _settings.DarkTheme);
+            RegisterHotkeys(_settings);
         }
         catch (Exception ex)
         {
             SetStatus(ex.Message, true);
         }
+
+        WindowMaterialService.Apply(new WindowInteropHelper(this).Handle, _settings.DarkTheme);
     }
 
     private async void Hotkeys_HotkeyPressed(object? sender, int hotkeyId)
@@ -130,7 +144,7 @@ public partial class MainWindow : Window
 
         SyncSettingsFromUi();
         SetBusy(true, translate ? "准备截图翻译..." : "准备截图...");
-        var restoreControlCenter = IsVisible;
+        var showControlCenterAfterCapture = IsVisible;
         HideToTray();
         await Task.Delay(160);
 
@@ -149,13 +163,38 @@ public partial class MainWindow : Window
             SetTranslatedImage(null);
             _currentHistory = AddHistoryEntry(capture.ImageData);
 
-            if (translate)
+            var action = CaptureAction.Translate;
+            if (!translate)
             {
-                await TranslateCurrentImageAsync();
+                var actionWindow = new CaptureActionWindow();
+                actionWindow.ShowDialog();
+                action = actionWindow.SelectedAction;
             }
-            else
+
+            switch (action)
             {
-                SetStatus("截图已完成");
+                case CaptureAction.Copy:
+                    CopyImageToClipboard(capture.ImageData);
+                    SetStatus("截图已复制到剪贴板");
+                    break;
+                case CaptureAction.Translate:
+                    showControlCenterAfterCapture = true;
+                    await TranslateCurrentImageAsync();
+                    break;
+                case CaptureAction.Pin:
+                    _pinService.Pin(capture.ImageData);
+                    SetStatus("截图已贴到屏幕");
+                    break;
+                case CaptureAction.Save:
+                    SaveImageData(capture.ImageData);
+                    break;
+                case CaptureAction.OpenWorkbench:
+                    showControlCenterAfterCapture = true;
+                    SetStatus("截图已在工作台中打开");
+                    break;
+                default:
+                    SetStatus("截图已保存到历史");
+                    break;
             }
         }
         catch (Exception ex)
@@ -164,7 +203,7 @@ public partial class MainWindow : Window
         }
         finally
         {
-            if (restoreControlCenter)
+            if (showControlCenterAfterCapture)
             {
                 ShowControlCenter();
             }
@@ -329,16 +368,31 @@ public partial class MainWindow : Window
             return;
         }
 
+        SaveImageData(data);
+    }
+
+    private bool SaveImageData(byte[] data)
+    {
         var dialog = new SaveFileDialog
         {
             Filter = "PNG 图片|*.png",
             FileName = $"SnipTrans-{DateTime.Now:yyyyMMdd-HHmmss}.png"
         };
-        if (dialog.ShowDialog(this) == true)
+        var accepted = IsVisible ? dialog.ShowDialog(this) : dialog.ShowDialog();
+        if (accepted == true)
         {
             File.WriteAllBytes(dialog.FileName, data);
             SetStatus($"已保存到 {dialog.FileName}");
+            return true;
         }
+
+        SetStatus("已取消保存");
+        return false;
+    }
+
+    private static void CopyImageToClipboard(byte[] data)
+    {
+        Clipboard.SetImage(ImageService.ToBitmapImage(data));
     }
 
     private void PinSourceButton_Click(object sender, RoutedEventArgs e) => PinImage(_sourceImageData, "没有可贴出的原图");
@@ -453,18 +507,131 @@ public partial class MainWindow : Window
 
     private void ProviderCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (IsLoaded && ProviderCombo.SelectedItem is TranslationProviderKind provider)
+        if (ProviderCombo.SelectedValue is TranslationProviderKind provider)
         {
-            SetStatus($"翻译服务：{TranslationWorkflowService.GetProviderName(provider)}");
+            UpdateProviderSettingsVisibility(provider);
+            if (IsLoaded)
+            {
+                SetStatus($"翻译服务：{TranslationWorkflowService.GetProviderName(provider)}");
+            }
         }
+    }
+
+    private void UpdateProviderSettingsVisibility(TranslationProviderKind provider)
+    {
+        var openAiVisibility = provider == TranslationProviderKind.OpenAiCompatible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        var deepLVisibility = provider == TranslationProviderKind.DeepL
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        var baiduVisibility = provider == TranslationProviderKind.Baidu
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        OpenAiBaseUrlLabel.Visibility = openAiVisibility;
+        OpenAiBaseUrlTextBox.Visibility = openAiVisibility;
+        OpenAiModelLabel.Visibility = openAiVisibility;
+        OpenAiModelTextBox.Visibility = openAiVisibility;
+        OpenAiApiKeyLabel.Visibility = openAiVisibility;
+        OpenAiApiKeyBox.Visibility = openAiVisibility;
+        DeepLApiKeyLabel.Visibility = deepLVisibility;
+        DeepLApiKeyBox.Visibility = deepLVisibility;
+        BaiduAppIdLabel.Visibility = baiduVisibility;
+        BaiduAppIdTextBox.Visibility = baiduVisibility;
+        BaiduAppKeyLabel.Visibility = baiduVisibility;
+        BaiduAppKeyBox.Visibility = baiduVisibility;
     }
 
     private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
     {
+        var previousCaptureHotkey = _settings.CaptureHotkey;
+        var previousTranslateHotkey = _settings.TranslateHotkey;
+        var previousPinHotkey = _settings.PinClipboardHotkey;
         SyncSettingsFromUi();
-        _settingsService.Save(_settings);
-        ThemeService.Apply(_settings.DarkTheme);
-        SetStatus("设置已保存");
+        try
+        {
+            RegisterHotkeys(_settings);
+            _settingsService.Save(_settings);
+            ThemeService.Apply(_settings.DarkTheme);
+            HotkeysChanged?.Invoke(this, EventArgs.Empty);
+            SetStatus("设置与快捷键已保存");
+        }
+        catch (Exception ex)
+        {
+            _settings.CaptureHotkey = previousCaptureHotkey;
+            _settings.TranslateHotkey = previousTranslateHotkey;
+            _settings.PinClipboardHotkey = previousPinHotkey;
+            LoadHotkeySettingsIntoUi();
+
+            try
+            {
+                RegisterHotkeys(_settings);
+            }
+            catch (Exception restoreException)
+            {
+                Debug.WriteLine(restoreException);
+            }
+
+            ShowError("快捷键保存失败", ex);
+        }
+    }
+
+    private void HotkeyTextBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBox textBox)
+        {
+            textBox.SelectAll();
+            SetStatus("请直接按下新快捷键；Backspace 可停用，Esc 取消");
+        }
+    }
+
+    private void HotkeyTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.TextBox textBox)
+        {
+            return;
+        }
+
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Tab && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (key == Key.Escape)
+        {
+            Keyboard.ClearFocus();
+            SetStatus("快捷键未更改");
+            return;
+        }
+        if (key is Key.Back or Key.Delete)
+        {
+            textBox.Clear();
+            Keyboard.ClearFocus();
+            SetStatus("该快捷键将在保存后停用");
+            return;
+        }
+
+        if (GlobalHotkeyGesture.TryCreate(Keyboard.Modifiers, key, out var gesture, out var error))
+        {
+            textBox.Text = gesture.DisplayText;
+            Keyboard.ClearFocus();
+            SetStatus($"快捷键已设为 {gesture.DisplayText}，保存后生效");
+        }
+        else
+        {
+            SetStatus(error, true);
+        }
+    }
+
+    private void ResetHotkeysButton_Click(object sender, RoutedEventArgs e)
+    {
+        CaptureHotkeyTextBox.Text = AppSettings.DefaultCaptureHotkey;
+        TranslateHotkeyTextBox.Text = AppSettings.DefaultTranslateHotkey;
+        PinHotkeyTextBox.Text = AppSettings.DefaultPinClipboardHotkey;
+        SetStatus("已恢复默认快捷键，保存后生效");
     }
 
     private void DarkModeCheckBox_Changed(object sender, RoutedEventArgs e)
@@ -479,6 +646,21 @@ public partial class MainWindow : Window
     private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
     {
         DarkModeCheckBox.IsChecked = DarkModeCheckBox.IsChecked != true;
+    }
+
+    private void HelpButton_Click(object sender, RoutedEventArgs e) => OpenUsageGuide();
+
+    public void OpenUsageGuide()
+    {
+        try
+        {
+            DocumentationService.OpenUsageGuide();
+            SetStatus("已打开使用说明");
+        }
+        catch (Exception ex)
+        {
+            ShowError("无法打开使用说明", ex);
+        }
     }
 
     public void HideToTray()
@@ -557,7 +739,7 @@ public partial class MainWindow : Window
 
     private void LoadSettingsIntoUi()
     {
-        ProviderCombo.SelectedItem = _settings.TranslationProvider;
+        ProviderCombo.SelectedValue = _settings.TranslationProvider;
         SourceLanguageCombo.SelectedValue = _settings.SourceLanguage;
         TargetLanguageCombo.SelectedValue = _settings.TargetLanguage;
         OcrLanguageCombo.SelectedValue = _settings.OcrLanguageTag;
@@ -572,11 +754,19 @@ public partial class MainWindow : Window
         PinAfterCheckBox.IsChecked = _settings.PinTranslatedImageAfterCapture;
         DarkModeCheckBox.IsChecked = _settings.DarkTheme;
         StartInTrayCheckBox.IsChecked = _settings.StartInTray;
+        LoadHotkeySettingsIntoUi();
+    }
+
+    private void LoadHotkeySettingsIntoUi()
+    {
+        CaptureHotkeyTextBox.Text = _settings.CaptureHotkey;
+        TranslateHotkeyTextBox.Text = _settings.TranslateHotkey;
+        PinHotkeyTextBox.Text = _settings.PinClipboardHotkey;
     }
 
     private void SyncSettingsFromUi()
     {
-        _settings.TranslationProvider = ProviderCombo.SelectedItem is TranslationProviderKind provider
+        _settings.TranslationProvider = ProviderCombo.SelectedValue is TranslationProviderKind provider
             ? provider
             : TranslationProviderKind.Microsoft;
         _settings.SourceLanguage = SourceLanguageCombo.SelectedValue as string ?? "auto";
@@ -593,6 +783,31 @@ public partial class MainWindow : Window
         _settings.PinTranslatedImageAfterCapture = PinAfterCheckBox.IsChecked == true;
         _settings.DarkTheme = DarkModeCheckBox.IsChecked == true;
         _settings.StartInTray = StartInTrayCheckBox.IsChecked == true;
+        _settings.CaptureHotkey = CaptureHotkeyTextBox.Text.Trim();
+        _settings.TranslateHotkey = TranslateHotkeyTextBox.Text.Trim();
+        _settings.PinClipboardHotkey = PinHotkeyTextBox.Text.Trim();
+    }
+
+    private void RegisterHotkeys(AppSettings settings)
+    {
+        GlobalHotkeyService.Validate(settings);
+        DisposeHotkeys();
+
+        var service = new GlobalHotkeyService(new WindowInteropHelper(this).Handle, settings);
+        service.HotkeyPressed += Hotkeys_HotkeyPressed;
+        _hotkeys = service;
+    }
+
+    private void DisposeHotkeys()
+    {
+        if (_hotkeys is null)
+        {
+            return;
+        }
+
+        _hotkeys.HotkeyPressed -= Hotkeys_HotkeyPressed;
+        _hotkeys.Dispose();
+        _hotkeys = null;
     }
 
     private void LoadSourceImage(byte[] data, int width, int height)
@@ -663,11 +878,7 @@ public partial class MainWindow : Window
     {
         _operationCancellation?.Cancel();
         _operationCancellation?.Dispose();
-        if (_hotkeys is not null)
-        {
-            _hotkeys.HotkeyPressed -= Hotkeys_HotkeyPressed;
-            _hotkeys.Dispose();
-        }
+        DisposeHotkeys();
     }
 
     private void MainWindow_Closing(object? sender, CancelEventArgs e)
@@ -691,4 +902,5 @@ public partial class MainWindow : Window
     }
 
     private sealed record LanguageOption(string Name, string Code);
+    private sealed record TranslationProviderOption(string Name, TranslationProviderKind Value);
 }

@@ -42,7 +42,7 @@ jobs:
             -o .\artifacts\publish
           New-Item .\artifacts\package -ItemType Directory -Force | Out-Null
           Copy-Item .\artifacts\publish\SnipTrans.exe .\artifacts\package\
-          Copy-Item .\LICENSE, .\LICENSE-NOTICE.md, .\README.md, .\README_EN.md, .\THIRD_PARTY_NOTICES.md .\artifacts\package\
+          Copy-Item .\LICENSE, .\LICENSE-NOTICE.md, .\README.md, .\README_EN.md, .\USAGE.md, .\THIRD_PARTY_NOTICES.md .\artifacts\package\
           Compress-Archive -Path .\artifacts\package\* -DestinationPath .\artifacts\SnipTrans-win-x64.zip -Force
 
       - name: Upload artifact
