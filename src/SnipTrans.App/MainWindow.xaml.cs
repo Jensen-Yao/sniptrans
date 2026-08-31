@@ -1,6 +1,8 @@
 using Microsoft.Win32;
+using ShareX.ImageEditor.Integration;
 using SnipTrans.Models;
 using SnipTrans.Services;
+using SkiaSharp;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -164,11 +166,13 @@ public partial class MainWindow : Window
             _currentHistory = AddHistoryEntry(capture.ImageData);
 
             var action = CaptureAction.Translate;
+            ShareX.ImageEditor.Core.Annotations.EditorTool? selectedEditTool = null;
             if (!translate)
             {
                 var actionWindow = new CaptureActionWindow(capture);
                 actionWindow.ShowDialog();
                 action = actionWindow.SelectedAction;
+                selectedEditTool = actionWindow.SelectedEditTool;
             }
 
             switch (action)
@@ -176,6 +180,10 @@ public partial class MainWindow : Window
                 case CaptureAction.Copy:
                     CopyImageToClipboard(capture.ImageData);
                     SetStatus("截图已复制到剪贴板");
+                    break;
+                case CaptureAction.Edit:
+                    showControlCenterAfterCapture = true;
+                    EditCapturedImage(capture.ImageData, selectedEditTool);
                     break;
                 case CaptureAction.Translate:
                     showControlCenterAfterCapture = true;
@@ -394,6 +402,54 @@ public partial class MainWindow : Window
     private static void CopyImageToClipboard(byte[] data)
     {
         Clipboard.SetImage(ImageService.ToBitmapImage(data));
+    }
+
+    private void EditCapturedImage(byte[] data, ShareX.ImageEditor.Core.Annotations.EditorTool? initialTool = null)
+    {
+        try
+        {
+            using var source = SKBitmap.Decode(data);
+            if (source is null)
+            {
+                SetStatus("无法打开图片编辑器", true);
+                return;
+            }
+
+            var options = new ImageEditorOptions
+            {
+                ShowExitConfirmation = false,
+                ZoomToFitOnOpen = true,
+                AutoCloseEditorOnTask = true,
+                LastUsedAnnotationTool = initialTool ?? ShareX.ImageEditor.Core.Annotations.EditorTool.Select
+            };
+            using var edited = ImageEditorIntegration.ShowEditorDialog(source, options, taskMode: true);
+            if (edited is null)
+            {
+                SetStatus("已取消编辑");
+                return;
+            }
+
+            using var encoded = edited.Encode(SKEncodedImageFormat.Png, 100);
+            var editedData = encoded.ToArray();
+            LoadSourceImage(editedData, edited.Width, edited.Height);
+            OcrTextBox.Clear();
+            TranslationTextBox.Clear();
+            SetTranslatedImage(null);
+            if (_currentHistory is not null)
+            {
+                _currentHistory.SourceImagePath = HistoryService.SaveCapture(editedData, "source");
+                _currentHistory.SourceText = string.Empty;
+                _currentHistory.TranslatedText = string.Empty;
+                _currentHistory.TranslatedImagePath = null;
+                SaveHistory();
+            }
+
+            SetStatus("编辑已应用");
+        }
+        catch (Exception ex)
+        {
+            ShowError("编辑图片失败", ex);
+        }
     }
 
     private void PinSourceButton_Click(object sender, RoutedEventArgs e) => PinImage(_sourceImageData, "没有可贴出的原图");

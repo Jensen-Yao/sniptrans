@@ -1,7 +1,7 @@
 <Window x:Class="SnipTrans.App.CaptureActionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="截图预览"
+        Title="截图操作"
         SizeToContent="WidthAndHeight"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -13,72 +13,132 @@
         Opacity="0"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown">
-    <Grid x:Name="RootGrid">
-        <Border x:Name="PreviewFrame"
+        <Window.Resources>
+            <Style x:Key="ActionBarButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="1,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+            <Style x:Key="ActionBarPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionBarButtonStyle}">
+                <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                <Setter Property="Foreground" Value="White" />
+            </Style>
+        </Window.Resources>
+
+        <Grid x:Name="RootGrid">
+            <Border x:Name="PreviewFrame"
                 Visibility="Collapsed"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
                 Background="#111111"
                 BorderBrush="{DynamicResource AccentBrush}"
-                BorderThickness="1">
-            <Image x:Name="PreviewImage"
-                   Stretch="Fill"
-                   SnapsToDevicePixels="True"
-                   RenderOptions.BitmapScalingMode="HighQuality" />
-        </Border>
+                BorderThickness="2"
+                CornerRadius="2">
+                <Image x:Name="PreviewImage"
+                       Stretch="Fill"
+                       SnapsToDevicePixels="True"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
 
-        <Viewbox x:Name="ToolbarScaler"
-                 Width="238"
-                 Margin="6"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Top"
-                 Stretch="Uniform"
-                 StretchDirection="DownOnly">
+            <Border x:Name="DimensionBadge"
+                    Visibility="Collapsed"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="9,8,0,0"
+                    Padding="8,3"
+                    Background="#D91B1B1B"
+                    CornerRadius="4">
+                <TextBlock x:Name="DimensionText"
+                           Foreground="White"
+                           FontFamily="Consolas"
+                           FontSize="12"
+                           TextOptions.TextFormattingMode="Display" />
+            </Border>
+
             <Border x:Name="ToolbarSurface"
+                    Width="520"
+                    Margin="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
                     Background="{DynamicResource PanelBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="4">
+                    CornerRadius="12"
+                    Padding="7,6">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.2" />
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.28" />
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal">
-                    <Button x:Name="CopyButton"
-                            Width="36" Height="34" Padding="0"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Click="CopyButton_Click"
-                            ToolTip="复制到剪贴板（Enter / Ctrl+C）"
-                            AutomationProperties.Name="复制到剪贴板">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8C8;" FontSize="15" />
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="RectangleButton_Click"
+                            ToolTip="矩形工具" AutomationProperties.Name="矩形工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x25A1;" />
                     </Button>
-                    <Button Width="36" Height="34" Padding="0" Margin="2,0,0,0"
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="EllipseButton_Click"
+                            ToolTip="椭圆工具" AutomationProperties.Name="椭圆工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x25CB;" />
+                    </Button>
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="EmojiButton_Click"
+                            ToolTip="表情工具" AutomationProperties.Name="表情工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x263A;" />
+                    </Button>
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="ArrowButton_Click"
+                            ToolTip="箭头工具" AutomationProperties.Name="箭头工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x2197;" />
+                    </Button>
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="FreehandButton_Click"
+                            ToolTip="画笔工具" AutomationProperties.Name="画笔工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x270E;" />
+                    </Button>
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="PixelateButton_Click"
+                            ToolTip="马赛克工具" AutomationProperties.Name="马赛克工具">
+                        <TextBlock FontFamily="Segoe UI Symbol" Text="&#x2596;" />
+                    </Button>
+                    <Button Style="{StaticResource ActionBarButtonStyle}" Click="TextButton_Click"
+                            ToolTip="文字工具" AutomationProperties.Name="文字工具">
+                        <TextBlock FontFamily="Segoe UI" Text="T" FontWeight="SemiBold" />
+                    </Button>
+                    <Border Width="1" Height="20" Margin="5,0" Background="{DynamicResource BorderBrush}" />
+                    <Button Style="{StaticResource ActionBarButtonStyle}"
                             Click="TranslateButton_Click" ToolTip="OCR 并翻译（T）"
                             AutomationProperties.Name="OCR 并翻译">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8C1;" FontSize="15" />
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8C1;" />
                     </Button>
-                    <Button Width="36" Height="34" Padding="0" Margin="2,0,0,0"
+                    <Button Style="{StaticResource ActionBarButtonStyle}"
                             Click="PinButton_Click" ToolTip="贴到屏幕（P）"
                             AutomationProperties.Name="贴到屏幕">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE840;" FontSize="15" />
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE840;" />
                     </Button>
-                    <Button Width="36" Height="34" Padding="0" Margin="2,0,0,0"
+                    <Button Style="{StaticResource ActionBarButtonStyle}"
                             Click="SaveButton_Click" ToolTip="保存图片（S）"
                             AutomationProperties.Name="保存图片">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74E;" FontSize="15" />
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74E;" />
                     </Button>
-                    <Button Width="36" Height="34" Padding="0" Margin="2,0,0,0"
+                    <Button Style="{StaticResource ActionBarButtonStyle}"
                             Click="WorkbenchButton_Click" ToolTip="在工作台中打开（W）"
                             AutomationProperties.Name="在工作台中打开">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8A7;" FontSize="15" />
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8A7;" />
                     </Button>
                     <Border Width="1" Height="20" Margin="5,0"
                             Background="{DynamicResource BorderBrush}" />
-                    <Button Width="32" Height="34" Padding="0"
+                    <Button Style="{StaticResource ActionBarButtonStyle}"
                             Click="CancelButton_Click" ToolTip="关闭（Esc）"
-                            AutomationProperties.Name="关闭截图预览">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE711;" FontSize="14" />
+                            AutomationProperties.Name="关闭截图操作栏">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE711;" Foreground="{DynamicResource WarmBrush}" />
+                    </Button>
+                    <Button x:Name="CopyButton"
+                            Style="{StaticResource ActionBarPrimaryButtonStyle}"
+                            Click="CopyButton_Click"
+                            ToolTip="完成并复制（Enter / Ctrl+C）"
+                            AutomationProperties.Name="完成并复制到剪贴板">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8C8;" />
                     </Button>
                 </StackPanel>
             </Border>
-        </Viewbox>
     </Grid>
 </Window>

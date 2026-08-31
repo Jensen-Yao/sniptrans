@@ -18,7 +18,7 @@
 
 ![SnipTrans 工作台](docs/assets/screenshot-workbench.png)
 
-<p align="center"><strong>截图留在原位预览，顶部紧凑工具栏直接选择下一步</strong></p>
+<p align="center"><strong>截图留在原位预览，底部悬浮工具栏直接选择下一步</strong></p>
 
 ![SnipTrans 截图预览工具栏](docs/assets/screenshot-actionbar.png)
 
@@ -31,7 +31,7 @@
 ## 为什么是 SnipTrans
 
 - **一个应用完成整条流程**：ShareX 截图与标注能力、STranslate 翻译思路被整合进同一个 `SnipTrans.exe`，不是两个程序的启动器。
-- **截图足够完整**：区域捕获、原生标注，截图后保持原位预览，并在顶部提供复制、翻译、贴图、保存与工作台操作。
+- **截图足够完整**：区域捕获、原生标注，截图后保持原位预览，并在底部提供复制、翻译、贴图、保存与工作台操作。
 - **OCR 默认本地完成**：使用 Windows OCR，图像识别阶段无需上传到 OCR 服务。
 - **翻译服务可选择**：Microsoft、百度翻译、OpenAI 兼容接口/Ollama、DeepL、Google。
 - **安静地待在托盘**：默认启动后隐藏，三组全局快捷键均可修改或停用，托盘菜单会同步显示当前组合键。
@@ -51,11 +51,14 @@
 
 ## 截图后操作
 
-普通截图完成后，图片会留在原截取位置，顶部显示紧凑图标工具栏。从工作台顶部按钮或 `Ctrl + Shift + 1` 进入截图时，会使用同一流程。既可以点击按钮，也可以直接按键：
+普通截图完成后，图片会留在原截取位置，底部显示紧凑图标工具栏。从工作台顶部按钮或 `Ctrl + Shift + 1` 进入截图时，会使用同一流程。既可以点击按钮，也可以直接按键：
+
+工具栏左侧提供矩形、椭圆、表情、箭头、画笔、马赛克和文字工具；点击后会打开 ShareX 编辑器并预选对应工具，编辑完成会自动回写当前图片和历史记录。
 
 | 操作 | 按键 | 结果 |
 | --- | --- | --- |
 | 复制 | `Enter` / `Ctrl + C` | 复制图片到剪贴板 |
+| 编辑 | `E` | 打开图片编辑器并继续标注 |
 | 翻译 | `T` | 本地 OCR、在线翻译并打开工作台 |
 | 贴图 | `P` | 将截图置顶贴在屏幕上 |
 | 保存 | `S` | 打开系统另存为对话框 |
@@ -138,11 +141,14 @@ API Key：留空
 ## 发布与测试
 
 ```powershell
-dotnet test .\SnipTrans.slnx -c Release
-dotnet publish .\src\SnipTrans.App\SnipTrans.App.csproj `
-  -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+# 运行测试、发布单文件并生成压缩包
+pwsh .\tools\publish.ps1
+
+# 只发布，不运行测试
+pwsh .\tools\publish.ps1 -SkipTests
 ```
+
+脚本会将可直接运行的 `SnipTrans.exe` 放在仓库根目录，同时生成 `artifacts\SnipTrans-win-x64.zip`。
 
 可选在线链路测试：
 

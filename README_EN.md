@@ -18,7 +18,7 @@
 
 ![SnipTrans workbench](docs/assets/screenshot-workbench.png)
 
-<p align="center"><strong>Keep the capture in place and choose the next action from its compact top toolbar</strong></p>
+<p align="center"><strong>Keep the capture in place and choose the next action from its compact bottom toolbar</strong></p>
 
 ![SnipTrans capture preview toolbar](docs/assets/screenshot-actionbar.png)
 
@@ -31,7 +31,7 @@
 ## Highlights
 
 - **One integrated application:** ShareX capture and annotation capabilities meet STranslate-inspired translation providers in a single `SnipTrans.exe`.
-- **A complete capture workflow:** region capture, annotation, an in-place preview, and a compact top toolbar for copy, translate, pin, save, or workbench actions.
+- **A complete capture workflow:** region capture, annotation, an in-place preview, and a compact bottom toolbar for copy, translate, pin, save, or workbench actions.
 - **Local OCR:** text recognition uses Windows OCR and does not require a cloud OCR service.
 - **Multiple translation providers:** Microsoft, Baidu, OpenAI-compatible endpoints/Ollama, DeepL, and Google.
 - **Tray first:** SnipTrans starts hidden by default; all three global hotkeys can be changed or disabled, and the tray menu reflects the active bindings.
@@ -51,11 +51,14 @@ Double-click the tray icon to open the control center. Closing or minimizing the
 
 ## Post-capture Actions
 
-After a regular capture, the image remains over its original screen position and a compact icon toolbar appears at the top. Captures started from the workbench button and `Ctrl + Shift + 1` now follow the same flow. Click an action or use its key:
+After a regular capture, the image remains over its original screen position and a compact icon toolbar appears at the bottom. Captures started from the workbench button and `Ctrl + Shift + 1` now follow the same flow. Click an action or use its key:
+
+The left side of the toolbar exposes rectangle, ellipse, emoji, arrow, freehand, pixelate, and text tools. Clicking one opens the ShareX editor with that tool selected; applying the edit updates the current image and its history entry.
 
 | Action | Key | Result |
 | --- | --- | --- |
 | Copy | `Enter` / `Ctrl + C` | Copy the image to the clipboard |
+| Edit | `E` | Open the image editor and continue annotating |
 | Translate | `T` | Run local OCR, translate, and open the workbench |
 | Pin | `P` | Keep the captured image above other windows |
 | Save | `S` | Open the system Save As dialog |
@@ -83,6 +86,18 @@ dotnet restore .\SnipTrans.slnx
 dotnet build .\SnipTrans.slnx -c Debug
 dotnet run --project .\src\SnipTrans.App -- --show
 ```
+
+### Publish a Windows executable
+
+```powershell
+# Run tests, publish the single-file executable, and create the zip
+pwsh .\tools\publish.ps1
+
+# Publish without running tests
+pwsh .\tools\publish.ps1 -SkipTests
+```
+
+The script places a runnable `SnipTrans.exe` in the repository root and creates `artifacts\SnipTrans-win-x64.zip`.
 
 If the repository was cloned without submodules:
 

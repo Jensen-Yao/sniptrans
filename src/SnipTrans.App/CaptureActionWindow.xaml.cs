@@ -1,5 +1,6 @@
 using SnipTrans.Models;
 using SnipTrans.Services;
+using ShareX.ImageEditor.Core.Annotations;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -13,9 +14,15 @@ namespace SnipTrans.App;
 
 public partial class CaptureActionWindow : Window
 {
+    private const double ToolbarWidth = 520;
+    private const double ToolbarHeight = 65;
+    private const double WindowPadding = 16;
+
     private readonly CaptureResult? _capture;
 
     public CaptureAction SelectedAction { get; private set; } = CaptureAction.Cancel;
+
+    public EditorTool? SelectedEditTool { get; private set; }
 
     public CaptureActionWindow()
     {
@@ -27,9 +34,13 @@ public partial class CaptureActionWindow : Window
         _capture = capture;
         PreviewImage.Source = ImageService.ToBitmapImage(capture.ImageData);
         PreviewFrame.Visibility = Visibility.Visible;
+        DimensionText.Text = $"{capture.Width} × {capture.Height}";
+        DimensionBadge.Visibility = Visibility.Visible;
         SizeToContent = SizeToContent.Manual;
-        Width = Math.Max(1, capture.Width);
-        Height = Math.Max(1, capture.Height);
+        PreviewFrame.Width = Math.Max(1, capture.Width);
+        PreviewFrame.Height = Math.Max(1, capture.Height);
+        Width = Math.Max(1, Math.Max(capture.Width, ToolbarWidth + WindowPadding));
+        Height = Math.Max(1, Math.Max(capture.Height, ToolbarHeight));
         SourceInitialized += Window_SourceInitialized;
     }
 
@@ -46,8 +57,8 @@ public partial class CaptureActionWindow : Window
             new IntPtr(-1),
             _capture.ScreenX,
             _capture.ScreenY,
-            _capture.Width,
-            _capture.Height,
+            (int)Math.Ceiling(Math.Max(_capture.Width, ToolbarWidth + WindowPadding)),
+            (int)Math.Ceiling(Math.Max(_capture.Height, ToolbarHeight)),
             0x0010);
     }
 
@@ -57,10 +68,7 @@ public partial class CaptureActionWindow : Window
         {
             PositionNearCursor();
         }
-        else
-        {
-            ToolbarScaler.Width = Math.Max(1, Math.Min(238, ActualWidth - 12));
-        }
+        // The host window is widened for small captures so the toolbar keeps a stable size.
 
         Activate();
         Focus();
@@ -101,6 +109,7 @@ public partial class CaptureActionWindow : Window
         {
             Key.Enter => CaptureAction.Copy,
             Key.C when Keyboard.Modifiers.HasFlag(ModifierKeys.Control) => CaptureAction.Copy,
+            Key.E => CaptureAction.Edit,
             Key.T => CaptureAction.Translate,
             Key.P => CaptureAction.Pin,
             Key.S => CaptureAction.Save,
@@ -118,6 +127,20 @@ public partial class CaptureActionWindow : Window
 
     private void CopyButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Copy);
 
+    private void RectangleButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Rectangle);
+
+    private void EllipseButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Ellipse);
+
+    private void ArrowButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Arrow);
+
+    private void FreehandButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Freehand);
+
+    private void PixelateButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Pixelate);
+
+    private void TextButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Text);
+
+    private void EmojiButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Edit, EditorTool.Emoji);
+
     private void TranslateButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Translate);
 
     private void PinButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Pin);
@@ -128,9 +151,10 @@ public partial class CaptureActionWindow : Window
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Complete(CaptureAction.Cancel);
 
-    private void Complete(CaptureAction action)
+    private void Complete(CaptureAction action, EditorTool? editTool = null)
     {
         SelectedAction = action;
+        SelectedEditTool = editTool;
         Close();
     }
 
