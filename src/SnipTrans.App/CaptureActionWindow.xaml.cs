@@ -40,7 +40,7 @@ public partial class CaptureActionWindow : Window
         PreviewFrame.Width = Math.Max(1, capture.Width);
         PreviewFrame.Height = Math.Max(1, capture.Height);
         Width = Math.Max(1, Math.Max(capture.Width, ToolbarWidth + WindowPadding));
-        Height = Math.Max(1, Math.Max(capture.Height, ToolbarHeight));
+        Height = Math.Max(1, capture.Height + ToolbarHeight + WindowPadding);
         SourceInitialized += Window_SourceInitialized;
     }
 
@@ -58,7 +58,7 @@ public partial class CaptureActionWindow : Window
             _capture.ScreenX,
             _capture.ScreenY,
             (int)Math.Ceiling(Math.Max(_capture.Width, ToolbarWidth + WindowPadding)),
-            (int)Math.Ceiling(Math.Max(_capture.Height, ToolbarHeight)),
+            (int)Math.Ceiling(_capture.Height + ToolbarHeight + WindowPadding),
             0x0010);
     }
 
